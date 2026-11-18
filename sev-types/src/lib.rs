@@ -5,10 +5,12 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod etcb;
 pub mod generation;
 pub mod tcb;
 
 mod error;
 
+pub use etcb::{EtcbError, EtcbVersion};
 pub use generation::{Generation, GenerationError, UnknownGenerationName};
 pub use tcb::{TcbError, TcbVersion};

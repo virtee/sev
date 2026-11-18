@@ -67,3 +67,22 @@ pub enum TcbError {
         requested: Generation,
     },
 }
+
+/// An extended TCB version that could not be read or written.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum EtcbError {
+    /// The byte buffer could not be read or written.
+    ///
+    /// A non-zero reserved region is [`ParseError::NonZeroReserved`].
+    #[error("extended TCB version: {0}")]
+    Parse(#[from] ParseError),
+    /// This product does not report an extended TCB.
+    ///
+    /// ABI 1.59 Table 6 defines `ETCB_VERSION` for Venice only.
+    #[error("extended TCB is not supported for {generation}")]
+    UnsupportedGeneration {
+        /// Product that was passed in.
+        generation: Generation,
+    },
+}
