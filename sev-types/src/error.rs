@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! Errors returned when parsing SNP ABI values.
+
+/// A family, model, and package type that do not select a product.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum GenerationError {
+    /// Family and model do not match a known product line.
+    #[error(
+        "unknown EPYC generation (family {family:#04x}, model {model:#04x}, stepping {stepping:#04x})"
+    )]
+    UnknownProduct {
+        /// Combined extended and base CPUID family.
+        family: u8,
+        /// Combined extended and base CPUID model.
+        model: u8,
+        /// CPUID stepping.
+        stepping: u8,
+    },
+    /// Family and model match a range that the package type selects, and this
+    /// package type does not.
+    ///
+    /// `pkg_type` is CPUID `8000_0001` EBX bits 31:28.
+    #[error(
+        "unknown package type {pkg_type:#x} (family {family:#04x}, model {model:#04x}, stepping {stepping:#04x})"
+    )]
+    UnknownPkgType {
+        /// Combined extended and base CPUID family.
+        family: u8,
+        /// Combined extended and base CPUID model.
+        model: u8,
+        /// CPUID stepping.
+        stepping: u8,
+        /// CPUID `8000_0001` EBX bits 31:28.
+        pkg_type: u8,
+    },
+}
+
+/// A product name that [`Generation`](super::Generation) does not recognize.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[error("unknown EPYC generation name {name:?}")]
+pub struct UnknownGenerationName {
+    /// The name that was passed in.
+    pub name: String,
+}
