@@ -2,6 +2,10 @@
 
 //! Errors returned when parsing SNP ABI values.
 
+use sev_core::parser::ParseError;
+
+use crate::Generation;
+
 /// A family, model, and package type that do not select a product.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
@@ -43,4 +47,23 @@ pub enum GenerationError {
 pub struct UnknownGenerationName {
     /// The name that was passed in.
     pub name: String,
+}
+
+/// A TCB version that could not be read or written.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum TcbError {
+    /// The byte buffer could not be read or written.
+    ///
+    /// A non-zero reserved region is [`ParseError::NonZeroReserved`].
+    #[error("TCB version: {0}")]
+    Parse(#[from] ParseError),
+    /// The product passed to encode uses a different TCB layout than this value.
+    #[error("cannot encode a {value} TCB version as {requested}")]
+    LayoutMismatch {
+        /// Product stored in the value.
+        value: Generation,
+        /// Product passed to encode.
+        requested: Generation,
+    },
 }

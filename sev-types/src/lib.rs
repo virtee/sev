@@ -6,7 +6,9 @@
 #![deny(missing_docs)]
 
 pub mod generation;
+pub mod tcb;
 
 mod error;
 
 pub use generation::{Generation, GenerationError, UnknownGenerationName};
+pub use tcb::{TcbError, TcbVersion};
