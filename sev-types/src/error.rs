@@ -86,3 +86,21 @@ pub enum EtcbError {
         generation: Generation,
     },
 }
+
+/// A guest policy that could not be read.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum GuestPolicyError {
+    /// The byte buffer could not be read or written.
+    #[error("guest policy: {0}")]
+    Parse(#[from] ParseError),
+    /// Bits 63:26 were not zero.
+    #[error("guest policy reserved bits {bits:#x} are not zero")]
+    ReservedBits {
+        /// The reserved bits that were set.
+        bits: u64,
+    },
+    /// Bit 17 was clear. The ABI requires it to be one.
+    #[error("guest policy reserved bit 17 is clear")]
+    ReservedBitClear,
+}
