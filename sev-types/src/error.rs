@@ -104,3 +104,21 @@ pub enum GuestPolicyError {
     #[error("guest policy reserved bit 17 is clear")]
     ReservedBitClear,
 }
+
+/// A signing-key code that could not be read.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum SigningKeyError {
+    /// The byte buffer could not be read or written.
+    #[error("signing key: {0}")]
+    Parse(#[from] ParseError),
+    /// The 3-bit code is reserved.
+    ///
+    /// ABI values 3 through 6 are reserved, and any value above 7 does not fit
+    /// the field.
+    #[error("signing key {value:#x} is reserved")]
+    Reserved {
+        /// The value that was read.
+        value: u8,
+    },
+}
