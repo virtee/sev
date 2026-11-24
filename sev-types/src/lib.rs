@@ -9,6 +9,7 @@ pub mod etcb;
 pub mod firmware;
 pub mod generation;
 pub mod guest_policy;
+pub mod id;
 pub mod launch_digest;
 pub mod tcb;
 
@@ -18,5 +19,6 @@ pub use etcb::{EtcbError, EtcbVersion};
 pub use firmware::FirmwareVersion;
 pub use generation::{Generation, GenerationError, UnknownGenerationName};
 pub use guest_policy::{GuestPolicy, GuestPolicyError};
+pub use id::{FamilyId, ImageId, GUEST_ID_LEN};
 pub use launch_digest::{LaunchDigest, LAUNCH_DIGEST_LEN};
 pub use tcb::{TcbError, TcbVersion};
