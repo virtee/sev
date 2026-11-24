@@ -5,6 +5,7 @@
 #![deny(clippy::all)]
 #![deny(missing_docs)]
 
+pub mod cert_type;
 pub mod etcb;
 pub mod firmware;
 pub mod generation;
@@ -16,6 +17,7 @@ pub mod tcb;
 
 mod error;
 
+pub use cert_type::CertType;
 pub use etcb::{EtcbError, EtcbVersion};
 pub use firmware::FirmwareVersion;
 pub use generation::{Generation, GenerationError, UnknownGenerationName};
