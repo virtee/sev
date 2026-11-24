@@ -13,6 +13,7 @@ pub mod generation;
 pub mod guest_policy;
 pub mod id;
 pub mod launch_digest;
+pub mod sev_error;
 pub mod signing_key;
 pub mod tcb;
 
@@ -26,5 +27,6 @@ pub use generation::{Generation, GenerationError, UnknownGenerationName};
 pub use guest_policy::{GuestPolicy, GuestPolicyError};
 pub use id::{FamilyId, ImageId, GUEST_ID_LEN};
 pub use launch_digest::{LaunchDigest, LAUNCH_DIGEST_LEN};
+pub use sev_error::SevError;
 pub use signing_key::{SigningKey, SigningKeyError};
 pub use tcb::{TcbError, TcbVersion};
