@@ -122,3 +122,34 @@ pub enum SigningKeyError {
         value: u8,
     },
 }
+
+/// A certificate table that could not be read or written.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum CertTableError {
+    /// The byte buffer could not be read or written.
+    ///
+    /// A buffer that ends before the all-zero terminator entry is
+    /// [`ParseError::UnexpectedEof`]. A non-zero tail on the terminator entry is
+    /// [`ParseError::NonZeroReserved`].
+    #[error("certificate table: {0}")]
+    Parse(#[from] ParseError),
+    /// An entry points at bytes that are not inside the table buffer.
+    #[error(
+        "certificate at offset {offset} with length {length} is outside the {table_len}-byte table"
+    )]
+    OutOfBounds {
+        /// Offset of the certificate from the start of the table.
+        offset: u32,
+        /// Length of the certificate.
+        length: u32,
+        /// Length of the buffer the table was read from.
+        table_len: usize,
+    },
+    /// An entry has the all-zero GUID, which would end the table early.
+    #[error("certificate table entry has the all-zero GUID")]
+    EmptyEntry,
+    /// The table is too large for its 32-bit offsets and lengths.
+    #[error("certificate table is too large for 32-bit offsets")]
+    TooLarge,
+}
