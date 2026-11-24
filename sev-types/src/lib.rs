@@ -14,6 +14,7 @@ pub mod guest_policy;
 pub mod id;
 pub mod launch_digest;
 pub mod sev_error;
+pub mod signature;
 pub mod signing_key;
 pub mod tcb;
 
@@ -21,6 +22,7 @@ mod error;
 
 pub use cert_table::{CertTable, CertTableEntry, CertTableError};
 pub use cert_type::CertType;
+pub use error::SignatureError;
 pub use etcb::{EtcbError, EtcbVersion};
 pub use firmware::FirmwareVersion;
 pub use generation::{Generation, GenerationError, UnknownGenerationName};
@@ -28,5 +30,6 @@ pub use guest_policy::{GuestPolicy, GuestPolicyError};
 pub use id::{FamilyId, ImageId, GUEST_ID_LEN};
 pub use launch_digest::{LaunchDigest, LAUNCH_DIGEST_LEN};
 pub use sev_error::SevError;
+pub use signature::{EccCurve, EcdsaPublicKey, EcdsaSignature, SignatureAlgorithm};
 pub use signing_key::{SigningKey, SigningKeyError};
 pub use tcb::{TcbError, TcbVersion};

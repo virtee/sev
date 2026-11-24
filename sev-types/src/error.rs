@@ -153,3 +153,28 @@ pub enum CertTableError {
     #[error("certificate table is too large for 32-bit offsets")]
     TooLarge,
 }
+
+/// An ECDSA signature or public key that could not be read.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum SignatureError {
+    /// The byte buffer could not be read or written.
+    #[error("signature: {0}")]
+    Parse(#[from] ParseError),
+    /// The `SIGNATURE_ALGO` code is not an ABI 1.59 algorithm.
+    ///
+    /// Only code 1 (ECDSA P-384 with SHA-384) is defined. Every other code is reserved.
+    #[error("signature algorithm {value:#x} is reserved")]
+    UnknownAlgorithm {
+        /// The code that was read.
+        value: u32,
+    },
+    /// The `CURVE` code is not an ABI 1.59 curve.
+    ///
+    /// Only code 2 (P-384) is defined. Every other code is reserved.
+    #[error("elliptic curve {value:#x} is reserved")]
+    UnknownCurve {
+        /// The code that was read.
+        value: u32,
+    },
+}
