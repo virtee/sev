@@ -159,7 +159,9 @@ impl Firmware {
         }
 
         if ext_report_request.certs_len == 0 {
-            Err(map_fw_err(fw_err.into()))?
+            // Host reported INVALID_LEN but asked for a zero-length (or overflowed)
+            // buffer. Retrying cannot succeed.
+            return Err(CertError::EmptyCertBuffer.into());
         }
 
         let mut certificate_bytes = vec![0u8; ext_report_request.certs_len as usize];
