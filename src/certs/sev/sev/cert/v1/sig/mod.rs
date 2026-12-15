@@ -7,7 +7,7 @@ use super::*;
 use crate::certs::sev::Usage;
 
 #[repr(C)]
-#[derive(Copy, Clone, FromBytes, Immutable)]
+#[derive(Copy, Clone)]
 union Signatures {
     ecdsa: ecdsa::Signature,
     rsa: rsa::Signature,
@@ -23,7 +23,7 @@ impl Default for Signatures {
 }
 
 #[repr(C)]
-#[derive(Copy, Clone, FromBytes, Immutable)]
+#[derive(Copy, Clone)]
 pub struct Signature {
     usage: Usage,
     algo: Algorithm,

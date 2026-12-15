@@ -6,7 +6,7 @@ use super::*;
 use openssl::rsa;
 
 #[repr(C)]
-#[derive(Copy, Clone, FromBytes, Immutable)]
+#[derive(Copy, Clone)]
 pub struct PubKey {
     modulus_size: u32,
     pubexp: [u8; 512],

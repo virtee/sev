@@ -10,15 +10,20 @@ pub mod parser_helper;
 
 use std::{
     io::{Read, Result, Write},
-    mem::size_of,
-    slice::from_raw_parts,
+    mem::{size_of, MaybeUninit},
+    slice::{from_raw_parts, from_raw_parts_mut},
 };
 
-use zerocopy::FromBytes;
-
 pub trait TypeLoad: Read {
-    fn load<T: FromBytes>(&mut self) -> Result<T> {
-        T::read_from_io(self)
+    fn load<T: Sized + Copy>(&mut self) -> Result<T> {
+        let mut t = MaybeUninit::<T>::zeroed();
+        // SAFETY: `t` is fully zero-initialized, making its `size_of::<T>()`
+        // bytes a valid mutable byte slice for `read_exact`.
+        let s = unsafe { from_raw_parts_mut(t.as_mut_ptr().cast::<u8>(), size_of::<T>()) };
+        self.read_exact(s)?;
+        // SAFETY: `util` is crate-private and every caller loads a plain-data
+        // type for which any initialized bit pattern is valid.
+        Ok(unsafe { t.assume_init() })
     }
 }
 
@@ -34,26 +39,4 @@ impl<T: Read> TypeLoad for T {}
 impl<T: Write> TypeSave for T {}
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_load_reads_value() {
-        let mut reader: &[u8] = &[1, 2, 3, 4, 5, 6, 7, 8];
-        let value: [u32; 2] = reader.load().unwrap();
-        assert_eq!(
-            value,
-            [
-                u32::from_ne_bytes([1, 2, 3, 4]),
-                u32::from_ne_bytes([5, 6, 7, 8])
-            ]
-        );
-    }
-
-    #[test]
-    fn test_load_short_input() {
-        let mut reader: &[u8] = &[1, 2, 3];
-        let err = reader.load::<u32>().unwrap_err();
-        assert_eq!(err.kind(), std::io::ErrorKind::UnexpectedEof);
-    }
-}
+mod mod_tests;

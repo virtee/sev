@@ -2,10 +2,9 @@
 
 #[cfg(feature = "openssl")]
 use super::*;
-use zerocopy::{FromBytes, Immutable};
 
 #[repr(C)]
-#[derive(Copy, Clone, Debug, PartialEq, Eq, FromBytes, Immutable)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct Group(u32);
 
 #[cfg(feature = "openssl")]

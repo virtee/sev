@@ -22,7 +22,6 @@ use crate::util::*;
 use util::*;
 
 use crate::parser::{Decoder, Encoder};
-use zerocopy::{FromBytes, Immutable};
 
 use std::{
     convert::*,
@@ -98,7 +97,7 @@ impl<U> PublicKey<U> {
 
 /// Denotes a certificate's usage.
 #[repr(C)]
-#[derive(Copy, Clone, Debug, PartialEq, Eq, FromBytes, Immutable)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct Usage(u32);
 
 impl Usage {

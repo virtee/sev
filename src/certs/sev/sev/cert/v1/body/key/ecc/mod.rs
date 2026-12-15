@@ -4,10 +4,9 @@ pub mod group;
 
 #[cfg(feature = "openssl")]
 use super::*;
-use zerocopy::{FromBytes, Immutable};
 
 #[repr(C)]
-#[derive(Copy, Clone, FromBytes, Immutable)]
+#[derive(Copy, Clone)]
 pub struct PubKey {
     g: group::Group,
     x: [u8; 72],

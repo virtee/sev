@@ -2,10 +2,9 @@
 
 #[cfg(feature = "openssl")]
 use super::*;
-use zerocopy::{FromBytes, Immutable};
 
 #[repr(C)]
-#[derive(Copy, Clone, FromBytes, Immutable)]
+#[derive(Copy, Clone)]
 pub struct Signature([u8; 512]);
 
 impl std::fmt::Debug for Signature {
