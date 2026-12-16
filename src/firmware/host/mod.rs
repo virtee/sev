@@ -29,6 +29,10 @@ use std::{
     os::unix::io::{AsRawFd, RawFd},
 };
 
+#[cfg(feature = "sev")]
+#[cfg(target_os = "linux")]
+use std::mem::MaybeUninit;
+
 #[cfg(feature = "snp")]
 #[cfg(target_os = "linux")]
 use std::convert::TryInto;
@@ -127,7 +131,9 @@ impl Firmware {
     /// Request a signature for the PEK.
     #[cfg(feature = "sev")]
     pub fn pek_csr(&mut self) -> Result<Certificate, UserApiError> {
-        let mut pek = Certificate::default();
+        // SAFETY: `Certificate` is a `#[repr(C)]` union of plain-data fields where
+        // all-zeroes is valid.
+        let mut pek: Certificate = unsafe { MaybeUninit::zeroed().assume_init() };
         let mut csr = PekCsr::new(&mut pek);
         let mut cmd_buf = Command::from_mut(&mut csr);
         PEK_CSR
@@ -150,8 +156,12 @@ impl Firmware {
     /// Export the SEV certificate chain.
     #[cfg(feature = "sev")]
     pub fn pdh_cert_export(&mut self) -> Result<Chain, UserApiError> {
-        let mut chain = [Certificate::default(); 3];
-        let mut pdh = Certificate::default();
+        // SAFETY: `Certificate` is a `#[repr(C)]` union of plain-data fields where
+        // all-zeroes is valid.
+        let mut chain: [Certificate; 3] = unsafe { MaybeUninit::zeroed().assume_init() };
+        // SAFETY: `Certificate` is a `#[repr(C)]` union of plain-data fields where
+        // all-zeroes is valid.
+        let mut pdh: Certificate = unsafe { MaybeUninit::zeroed().assume_init() };
         let mut pdh_cert_export = PdhCertExport::new(&mut pdh, &mut chain);
         let mut cmd_buf = Command::from_mut(&mut pdh_cert_export);
 
