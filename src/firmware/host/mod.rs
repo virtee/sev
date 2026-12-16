@@ -203,7 +203,13 @@ impl Firmware {
         GET_ID
             .ioctl(&mut self.0, &mut cmd_buf)
             .map_err(|_| cmd_buf.encapsulate())?;
-        Ok(Identifier(id.as_slice().to_vec()))
+        let slice = id.as_slice().ok_or_else(|| {
+            UserApiError::IOError(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "GET_ID2 reported a CPU identifier length exceeding the 64-byte buffer",
+            ))
+        })?;
+        Ok(Identifier(slice.to_vec()))
     }
 
     /// Query the SNP platform status.
