@@ -131,8 +131,9 @@ impl Firmware {
     /// Request a signature for the PEK.
     #[cfg(feature = "sev")]
     pub fn pek_csr(&mut self) -> Result<Certificate, UserApiError> {
-        #[allow(clippy::uninit_assumed_init)]
-        let mut pek: Certificate = unsafe { MaybeUninit::uninit().assume_init() };
+        // SAFETY: `Certificate` is a `#[repr(C)]` union of plain-data fields where
+        // all-zeroes is valid.
+        let mut pek: Certificate = unsafe { MaybeUninit::zeroed().assume_init() };
         let mut csr = PekCsr::new(&mut pek);
         let mut cmd_buf = Command::from_mut(&mut csr);
         PEK_CSR
@@ -155,10 +156,12 @@ impl Firmware {
     /// Export the SEV certificate chain.
     #[cfg(feature = "sev")]
     pub fn pdh_cert_export(&mut self) -> Result<Chain, UserApiError> {
-        #[allow(clippy::uninit_assumed_init)]
-        let mut chain: [Certificate; 3] = unsafe { MaybeUninit::uninit().assume_init() };
-        #[allow(clippy::uninit_assumed_init)]
-        let mut pdh: Certificate = unsafe { MaybeUninit::uninit().assume_init() };
+        // SAFETY: `Certificate` is a `#[repr(C)]` union of plain-data fields where
+        // all-zeroes is valid.
+        let mut chain: [Certificate; 3] = unsafe { MaybeUninit::zeroed().assume_init() };
+        // SAFETY: `Certificate` is a `#[repr(C)]` union of plain-data fields where
+        // all-zeroes is valid.
+        let mut pdh: Certificate = unsafe { MaybeUninit::zeroed().assume_init() };
         let mut pdh_cert_export = PdhCertExport::new(&mut pdh, &mut chain);
         let mut cmd_buf = Command::from_mut(&mut pdh_cert_export);
 
