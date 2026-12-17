@@ -16,12 +16,14 @@ use std::{
 
 pub trait TypeLoad: Read {
     fn load<T: Sized + Copy>(&mut self) -> Result<T> {
-        #[allow(clippy::uninit_assumed_init)]
-        let mut t = unsafe { MaybeUninit::uninit().assume_init() };
-        let p = &mut t as *mut T as *mut u8;
-        let s = unsafe { from_raw_parts_mut(p, size_of::<T>()) };
+        let mut t = MaybeUninit::<T>::zeroed();
+        // SAFETY: `t` is fully zero-initialized, making its `size_of::<T>()`
+        // bytes a valid mutable byte slice for `read_exact`.
+        let s = unsafe { from_raw_parts_mut(t.as_mut_ptr().cast::<u8>(), size_of::<T>()) };
         self.read_exact(s)?;
-        Ok(t)
+        // SAFETY: `util` is crate-private and every caller loads a plain-data
+        // type for which any initialized bit pattern is valid.
+        Ok(unsafe { t.assume_init() })
     }
 }
 
@@ -35,3 +37,6 @@ pub trait TypeSave: Write {
 
 impl<T: Read> TypeLoad for T {}
 impl<T: Write> TypeSave for T {}
+
+#[cfg(test)]
+mod mod_tests;
