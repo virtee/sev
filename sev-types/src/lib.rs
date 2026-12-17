@@ -12,6 +12,7 @@ pub mod firmware;
 pub mod generation;
 pub mod guest_policy;
 pub mod id;
+pub mod id_block;
 pub mod launch_digest;
 pub mod mitigation;
 pub mod sev_error;
@@ -29,6 +30,10 @@ pub use firmware::FirmwareVersion;
 pub use generation::{Generation, GenerationError, UnknownGenerationName};
 pub use guest_policy::{GuestPolicy, GuestPolicyError};
 pub use id::{FamilyId, ImageId, GUEST_ID_LEN};
+pub use id_block::{
+    AuthorKeyAuth, IdAuth, IdAuthError, IdBlock, IdBlockError, ID_AUTH_LEN, ID_BLOCK_LEN,
+    ID_BLOCK_VERSION,
+};
 pub use launch_digest::{LaunchDigest, LAUNCH_DIGEST_LEN};
 pub use mitigation::{MitigationImpact, MitigationInfo, MitigationVector};
 pub use sev_error::SevError;

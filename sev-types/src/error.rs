@@ -178,3 +178,33 @@ pub enum SignatureError {
         value: u32,
     },
 }
+
+/// An ID block that could not be read or written.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum IdBlockError {
+    /// The byte buffer could not be read or written.
+    #[error("ID block: {0}")]
+    Parse(#[from] ParseError),
+    /// The embedded guest policy is not valid.
+    #[error("ID block: {0}")]
+    Policy(#[from] GuestPolicyError),
+    /// The `VERSION` field is not 1.
+    #[error("ID block version {value} is not supported (expected 1)")]
+    UnsupportedVersion {
+        /// The version that was read.
+        value: u32,
+    },
+}
+
+/// An ID authentication block that could not be read or written.
+#[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
+#[non_exhaustive]
+pub enum IdAuthError {
+    /// The byte buffer could not be read or written.
+    #[error("ID auth block: {0}")]
+    Parse(#[from] ParseError),
+    /// A signing algorithm, signature, or public key is not valid.
+    #[error("ID auth block: {0}")]
+    Signature(#[from] SignatureError),
+}
